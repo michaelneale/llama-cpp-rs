@@ -366,6 +366,22 @@ impl LlamaModelParams {
         self
     }
 
+    /// Sets `tensor_split` — the proportion of the model to offload to each device.
+    ///
+    /// The slice must have at most `LLAMA_CPP_MAX_DEVICES` elements. Each value is a
+    /// proportion (e.g. `[0.5, 0.3, 0.2]` splits 50%/30%/20% across the first three
+    /// devices). The caller must keep the returned `LlamaModelParams` alive for as long
+    /// as the model is loaded (the pointer is borrowed).
+    ///
+    /// # Safety
+    /// The `splits` slice must outlive the model load call. In practice, store it
+    /// alongside the params or in a `Pin<Box<...>>`.
+    #[must_use]
+    pub fn with_tensor_split(mut self, splits: &[f32]) -> Self {
+        self.params.tensor_split = splits.as_ptr();
+        self
+    }
+
     /// sets `devices`
     ///
     /// The devices are specified as indices that correspond to the ggml backend device indices.
